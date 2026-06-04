@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calculadora de Probabilidad con Registro de Resultados</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .tabs {
+            display: flex;
+            background: #2c3e50;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+        }
+        .tab.active {
+            background: #1abc9c;
+            color: white;
+        }
+        .tab:hover:not(.active) {
+            background: #34495e;
+        }
+        .panel {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.3s ease;
+        }
+        .panel.active-panel {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        h2 {
+            color: #2c3e50;
+            border-left: 6px solid #1abc9c;
+            padding-left: 15px;
+            margin-top: 0;
+        }
+        .card {
+            background: #f9f9ff;
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #e0e4e8;
+        }
+        .input-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-group label {
+            width: 220px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .input-group input, .input-group select {
+            flex: 1;
+            min-width: 150px;
+            padding: 8px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        .result {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-weight: 500;
+            color: #1e5f3a;
+            border-left: 4px solid #2ecc71;
+        }
+        .student-area {
+            background: #fef9e6;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            border: 1px solid #f1c40f;
+        }
+        .student-area .input-group {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        button {
+            background: #1abc9c;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: #16a085;
+            transform: scale(1.02);
+        }
+        .btn-danger {
+            background: #e67e22;
+        }
+        .btn-danger:hover {
+            background: #d35400;
+        }
+        .btn-secondary {
+            background: #3498db;
+        }
+        .history {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 16px;
+            margin-top: 20px;
+        }
+        .history table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .history th, .history td {
+            border: 1px solid #bdc3c7;
+            padding: 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .history th {
+            background: #34495e;
+            color: white;
+        }
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            background: #ecf0f1;
+        }
+        @media (max-width: 650px) {
+            .input-group label {
+                width: 100%;
+            }
+            .student-area {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="tabs">
+        <button class="tab active" data-tab="electronica">⚡ Electrónica</button>
+        <button class="tab" data-tab="automotriz">🔧 Mecánica Automotriz</button>
+    </div>
+
+    <!-- Panel común para datos del estudiante (aparece en ambas pestañas) -->
+    <div style="padding: 0 25px; margin-top: 15px;">
+        <div class="student-area">
+            <div class="input-group">
+                <label>👤 Nombre del estudiante:</label>
+                <input type="text" id="nombreEstudiante" placeholder="Ej. Ana López" style="flex:1;">
+            </div>
+            <div class="input-group">
+                <label>🔑 Número de clave / Carnet:</label>
+                <input type="text" id="claveEstudiante" placeholder="Ej. 2025-00123" style="flex:1;">
+            </div>
+            <button id="btnRegistrar">📌 Registrar resultados actuales</button>
+        </div>
+    </div>
+
+    <!-- PANEL ELECTRÓNICA -->
+    <div id="electronica" class="panel active-panel">
+        <h2>📟 Control de Calidad en Electrónica</h2>
+        <p style="color: #555;">Ingresa los datos. Haz clic en "Registrar resultados" para guardar evidencia.</p>
+
+        <!-- Probabilidad simple -->
+        <div class="card">
+            <h3>🔹 1. Probabilidad Simple</h3>
+            <div class="input-group">
+                <label>🔧 Componente / falla:</label>
+                <input type="text" id="e_nombre_simple" value="Resistencia defectuosa">
+            </div>
+            <div class="input-group">
+                <label>📦 Total de unidades:</label>
+                <input type="number" id="e_total" value="500" step="1" min="1">
+            </div>
+            <div class="input-group">
+                <label>❌ Unidades defectuosas:</label>
+                <input type="number" id="e_defectuosos" value="15" step="1" min="0">
+            </div>
+            <div class="result">
+                📊 Probabilidad simple: <span id="e_prob_simple">0.03</span> ( <span id="e_prob_simple_pct">3.00</span>% )
+            </div>
+        </div>
+
+        <!-- Independientes -->
+        <div class="card">
+            <h3>🔹 2. Eventos Independientes</h3>
+            <div class="input-group"><label>Evento A:</label><input type="text" id="e_nomA" value="LED mal polarizado"></div>
+            <div class="input-group"><label>P(A) (decimal):</label><input type="number" id="e_pA" value="0.04" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>Evento B:</label><input type="text" id="e_nomB" value="Resistencia abierta"></div>
+            <div class="input-group"><label>P(B):</label><input type="number" id="e_pB" value="0.03" step="0.01" min="0" max="1"></div>
+            <div class="result">🧮 P(A y B) = <span id="e_indep_result">0.0012</span> ( <span id="e_indep_pct">0.12</span>% )</div>
+        </div>
+
+        <!-- Mutuamente excluyentes -->
+        <div class="card">
+            <h3>🔹 3. Eventos Mutuamente Excluyentes</h3>
+            <div class="input-group"><label>Evento C:</label><input type="text" id="e_nomC" value="Corto circuito"></div>
+            <div class="input-group"><label>P(C):</label><input type="number" id="e_pC" value="0.08" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>Evento D:</label><input type="text" id="e_nomD" value="Pista rota"></div>
+            <div class="input-group"><label>P(D):</label><input type="number" id="e_pD" value="0.10" step="0.01" min="0" max="1"></div>
+            <div class="result">⚡ P(C o D) = <span id="e_mutex_result">0.18</span> ( <span id="e_mutex_pct">18.00</span>% )</div>
+        </div>
+
+        <!-- Dependientes -->
+        <div class="card">
+            <h3>🔹 4. Eventos Dependientes (sin reemplazo)</h3>
+            <div class="input-group"><label>Total inicial:</label><input type="number" id="e_totalDep" value="25" step="1" min="2"></div>
+            <div class="input-group"><label>Defectuosos al inicio:</label><input type="number" id="e_defDep" value="7" step="1" min="0"></div>
+            <div class="result">🔁 P(segundo defectuoso | primero) = <span id="e_dep_result">0.25</span> ( <span id="e_dep_pct">25.00</span>% )</div>
+        </div>
+
+        <!-- Bayes -->
+        <div class="card">
+            <h3>🔹 5. Teorema de Bayes – Predicción</h3>
+            <div class="input-group"><label>P(F) (real):</label><input type="number" id="e_pF" value="0.04" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>P(+|F) (sensibilidad):</label><input type="number" id="e_sens" value="0.97" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>P(+|no F) (falso positivo):</label><input type="number" id="e_fp" value="0.06" step="0.01" min="0" max="1"></div>
+            <div class="result">🧠 P(F|+) = <span id="e_bayes_result">0.4025</span> ( <span id="e_bayes_pct">40.25</span>% )</div>
+        </div>
+    </div>
+
+    <!-- PANEL MECÁNICA AUTOMOTRIZ (similar estructura, con nombres cambiados) -->
+    <div id="automotriz" class="panel">
+        <h2>🔧 Mantenimiento Predictivo Automotriz</h2>
+        <!-- Probabilidad simple -->
+        <div class="card">
+            <h3>🔹 1. Probabilidad Simple</h3>
+            <div class="input-group"><label>🚗 Componente / falla:</label><input type="text" id="a_nombre_simple" value="Pastillas de freno desgastadas"></div>
+            <div class="input-group"><label>Total vehículos:</label><input type="number" id="a_total" value="250" step="1" min="1"></div>
+            <div class="input-group"><label>Vehículos con falla:</label><input type="number" id="a_defectuosos" value="27" step="1" min="0"></div>
+            <div class="result">🚦 Probabilidad: <span id="a_prob_simple">0.108</span> ( <span id="a_prob_simple_pct">10.80</span>% )</div>
+        </div>
+        <!-- Independientes -->
+        <div class="card">
+            <h3>🔹 2. Eventos Independientes</h3>
+            <div class="input-group"><label>Evento A:</label><input type="text" id="a_nomA" value="Batería descargada"></div>
+            <div class="input-group"><label>P(A):</label><input type="number" id="a_pA" value="0.08" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>Evento B:</label><input type="text" id="a_nomB" value="Neumático desinflado"></div>
+            <div class="input-group"><label>P(B):</label><input type="number" id="a_pB" value="0.048" step="0.001" min="0" max="1"></div>
+            <div class="result">🔋 P(A y B) = <span id="a_indep_result">0.00384</span> ( <span id="a_indep_pct">0.384</span>% )</div>
+        </div>
+        <!-- Mutuamente excluyentes -->
+        <div class="card">
+            <h3>🔹 3. Mutuamente Excluyentes</h3>
+            <div class="input-group"><label>Evento C:</label><input type="text" id="a_nomC" value="Falla bomba combustible"></div>
+            <div class="input-group"><label>P(C):</label><input type="number" id="a_pC" value="0.07" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>Evento D:</label><input type="text" id="a_nomD" value="Falla bobina encendido"></div>
+            <div class="input-group"><label>P(D):</label><input type="number" id="a_pD" value="0.09" step="0.01" min="0" max="1"></div>
+            <div class="result">⛽ P(C o D) = <span id="a_mutex_result">0.16</span> ( <span id="a_mutex_pct">16.00</span>% )</div>
+        </div>
+        <!-- Dependientes -->
+        <div class="card">
+            <h3>🔹 4. Dependientes (sin reemplazo)</h3>
+            <div class="input-group"><label>Total vehículos:</label><input type="number" id="a_totalDep" value="40" step="1" min="2"></div>
+            <div class="input-group"><label>Con fuga de aceite:</label><input type="number" id="a_defDep" value="10" step="1" min="0"></div>
+            <div class="result">🛢️ P(segundo con fuga | primero) = <span id="a_dep_result">0.230769</span> ( <span id="a_dep_pct">23.08</span>% )</div>
+        </div>
+        <!-- Bayes -->
+        <div class="card">
+            <h3>🔹 5. Teorema de Bayes – Escáner OBD2</h3>
+            <div class="input-group"><label>P(F) real:</label><input type="number" id="a_pF" value="0.05" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>P(+|F):</label><input type="number" id="a_sens" value="0.90" step="0.01" min="0" max="1"></div>
+            <div class="input-group"><label>P(+|no F):</label><input type="number" id="a_fp" value="0.10" step="0.01" min="0" max="1"></div>
+            <div class="result">📟 P(F|+) = <span id="a_bayes_result">0.321429</span> ( <span id="a_bayes_pct">32.14</span>% )</div>
+        </div>
+    </div>
+
+    <!-- HISTORIAL DE REGISTROS -->
+    <div style="padding: 0 25px 25px 25px;">
+        <div class="history">
+            <h3>📋 Registro de resultados guardados</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button id="btnExportarTxt" class="btn-secondary">📎 Exportar a TXT</button>
+                <button id="btnLimpiarHistorial" class="btn-danger">🗑️ Limpiar historial</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="tablaHistorial">
+                    <thead>
+                        <tr><th>Fecha/Hora</th><th>Nombre</th><th>Clave</th><th>Especialidad</th><th>Resultados (resumen)</th></tr>
+                    </thead>
+                    <tbody id="cuerpoHistorial">
+                        <tr><td colspan="5">Aún no hay registros. Modifica los valores y haz clic en "Registrar resultados".</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>🔁 Los cálculos se actualizan automáticamente. Registra tus ejercicios y exporta el reporte para el docente.</footer>
+</div>
+
+<script>
+    // Función para obtener los valores actuales según la pestaña activa
+    function getCurrentValues() {
+        const activo = document.querySelector('.tab.active').getAttribute('data-tab');
+        if (activo === 'electronica') {
+            let nombreEventoSimple = document.getElementById('e_nombre_simple').value;
+            let total = document.getElementById('e_total').value;
+            let defectuosos = document.getElementById('e_defectuosos').value;
+            let probSimple = document.getElementById('e_prob_simple').innerText;
+            let probSimplePct = document.getElementById('e_prob_simple_pct').innerText;
+            
+            let nomA = document.getElementById('e_nomA').value;
+            let pA = document.getElementById('e_pA').value;
+            let nomB = document.getElementById('e_nomB').value;
+            let pB = document.getElementById('e_pB').value;
+            let indepRes = document.getElementById('e_indep_result').innerText;
+            
+            let nomC = document.getElementById('e_nomC').value;
+            let pC = document.getElementById('e_pC').value;
+            let nomD = document.getElementById('e_nomD').value;
+            let pD = document.getElementById('e_pD').value;
+            let mutexRes = document.getElementById('e_mutex_result').innerText;
+            
+            let totalDep = document.getElementById('e_totalDep').value;
+            let defDep = document.getElementById('e_defDep').value;
+            let depRes = document.getElementById('e_dep_result').innerText;
+            
+            let pF = document.getElementById('e_pF').value;
+            let sens = document.getElementById('e_sens').value;
+            let fp = document.getElementById('e_fp').value;
+            let bayesRes = document.getElementById('e_bayes_result').innerText;
+            
+            let resumen = `ProbSimple: ${probSimple} (${probSimplePct}%) | Independientes: ${nomA}(${pA}) y ${nomB}(${pB}) = ${indepRes} | Excluyentes: ${nomC}(${pC}) + ${nomD}(${pD}) = ${mutexRes} | Dependientes: ${depRes} | Bayes: P(F|+)=${bayesRes}`;
+            return { especialidad: "Electrónica", resumen: resumen };
+        } else {
+            // Automotriz
+            let nombreEventoSimple = document.getElementById('a_nombre_simple').value;
+            let total = document.getElementById('a_total').value;
+            let defectuosos = document.getElementById('a_defectuosos').value;
+            let probSimple = document.getElementById('a_prob_simple').innerText;
+            let probSimplePct = document.getElementById('a_prob_simple_pct').innerText;
+            
+            let nomA = document.getElementById('a_nomA').value;
+            let pA = document.getElementById('a_pA').value;
+            let nomB = document.getElementById('a_nomB').value;
+            let pB = document.getElementById('a_pB').value;
+            let indepRes = document.getElementById('a_indep_result').innerText;
+            
+            let nomC = document.getElementById('a_nomC').value;
+            let pC = document.getElementById('a_pC').value;
+            let nomD = document.getElementById('a_nomD').value;
+            let pD = document.getElementById('a_pD').value;
+            let mutexRes = document.getElementById('a_mutex_result').innerText;
+            
+            let totalDep = document.getElementById('a_totalDep').value;
+            let defDep = document.getElementById('a_defDep').value;
+            let depRes = document.getElementById('a_dep_result').innerText;
+            
+            let pF = document.getElementById('a_pF').value;
+            let sens = document.getElementById('a_sens').value;
+            let fp = document.getElementById('a_fp').value;
+            let bayesRes = document.getElementById('a_bayes_result').innerText;
+            
+            let resumen = `ProbSimple: ${probSimple} (${probSimplePct}%) | Independientes: ${nomA}(${pA}) y ${nomB}(${pB}) = ${indepRes} | Excluyentes: ${nomC}(${pC}) + ${nomD}(${pD}) = ${mutexRes} | Dependientes: ${depRes} | Bayes: P(F|+)=${bayesRes}`;
+            return { especialidad: "Mecánica Automotriz", resumen: resumen };
+        }
+    }
+
+    // Cargar historial desde localStorage al iniciar
+    let historial = [];
+    function cargarHistorial() {
+        const guardado = localStorage.getItem('historialProbabilidad');
+        if (guardado) {
+            historial = JSON.parse(guardado);
+        } else {
+            historial = [];
+        }
+        renderizarHistorial();
+    }
+    function guardarHistorial() {
+        localStorage.setItem('historialProbabilidad', JSON.stringify(historial));
+        renderizarHistorial();
+    }
+    function renderizarHistorial() {
+        const tbody = document.getElementById('cuerpoHistorial');
+        if (!historial.length) {
+            tbody.innerHTML = '<tr><td colspan="5">Aún no hay registros. Modifica los valores y haz clic en "Registrar resultados".</td></tr>';
+            return;
+        }
+        let html = '';
+        for (let reg of historial) {
+            html += `<tr>
+                        <td>${reg.fecha}</td>
+                        <td>${escapeHtml(reg.nombre)}</td>
+                        <td>${escapeHtml(reg.clave)}</td>
+                        <td>${reg.especialidad}</td>
+                        <td style="max-width:400px; word-break:break-word;">${escapeHtml(reg.resumen)}</td>
+                     </tr>`;
+        }
+        tbody.innerHTML = html;
+    }
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Registrar resultado actual
+    document.getElementById('btnRegistrar').addEventListener('click', () => {
+        const nombre = document.getElementById('nombreEstudiante').value.trim();
+        const clave = document.getElementById('claveEstudiante').value.trim();
+        if (nombre === '' || clave === '') {
+            alert('Por favor ingresa tu nombre y número de clave antes de registrar.');
+            return;
+        }
+        const values = getCurrentValues();
+        const ahora = new Date();
+        const fechaStr = ahora.toLocaleString();
+        historial.unshift({
+            fecha: fechaStr,
+            nombre: nombre,
+            clave: clave,
+            especialidad: values.especialidad,
+            resumen: values.resumen
+        });
+        // mantener solo últimos 50 registros para no saturar
+        if (historial.length > 50) historial = historial.slice(0,50);
+        guardarHistorial();
+        alert('Resultados registrados correctamente.');
+    });
+
+    // Exportar a TXT
+    document.getElementById('btnExportarTxt').addEventListener('click', () => {
+        if (historial.length === 0) {
+            alert('No hay registros para exportar.');
+            return;
+        }
+        let contenido = "REPORTE DE EJERCICIOS DE PROBABILIDAD\n";
+        contenido += "Generado por la calculadora interactiva\n";
+        contenido += "----------------------------------------\n\n";
+        for (let i=0; i<historial.length; i++) {
+            const r = historial[i];
+            contenido += `Registro ${i+1}\n`;
+            contenido += `Fecha: ${r.fecha}\n`;
+            contenido += `Estudiante: ${r.nombre}\n`;
+            contenido += `Clave: ${r.clave}\n`;
+            contenido += `Especialidad: ${r.especialidad}\n`;
+            contenido += `Resultados: ${r.resumen}\n`;
+            contenido += "----------------------------------------\n\n";
+        }
+        const blob = new Blob([contenido], {type: "text/plain"});
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = `reporte_probabilidad_${new Date().toISOString().slice(0,19)}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    });
+
+    // Limpiar historial
+    document.getElementById('btnLimpiarHistorial').addEventListener('click', () => {
+        if (confirm('¿Estás seguro de borrar todo el historial de registros?')) {
+            historial = [];
+            guardarHistorial();
+            alert('Historial limpiado.');
+        }
+    });
+
+    // Funciones de actualización de cálculos (similar al anterior pero simplificado para mantener claridad)
+    function actualizarTodo() {
+        // Electrónica
+        let e_total = parseFloat(document.getElementById('e_total').value);
+        let e_def = parseFloat(document.getElementById('e_defectuosos').value);
+        let e_simple = e_def / e_total;
+        if (isNaN(e_simple)) e_simple = 0;
+        document.getElementById('e_prob_simple').innerText = e_simple.toFixed(6);
+        document.getElementById('e_prob_simple_pct').innerText = (e_simple*100).toFixed(2);
+        
+        let e_pA = parseFloat(document.getElementById('e_pA').value);
+        let e_pB = parseFloat(document.getElementById('e_pB').value);
+        let e_indep = e_pA * e_pB;
+        document.getElementById('e_indep_result').innerText = e_indep.toFixed(6);
+        document.getElementById('e_indep_pct').innerText = (e_indep*100).toFixed(2);
+        
+        let e_pC = parseFloat(document.getElementById('e_pC').value);
+        let e_pD = parseFloat(document.getElementById('e_pD').value);
+        let e_mutex = e_pC + e_pD;
+        document.getElementById('e_mutex_result').innerText = e_mutex.toFixed(6);
+        document.getElementById('e_mutex_pct').innerText = (e_mutex*100).toFixed(2);
+        
+        let e_totalDep = parseFloat(document.getElementById('e_totalDep').value);
+        let e_defDep = parseFloat(document.getElementById('e_defDep').value);
+        let e_dep = (e_defDep-1)/(e_totalDep-1);
+        if (isNaN(e_dep) || e_totalDep<=1) e_dep=0;
+        document.getElementById('e_dep_result').innerText = e_dep.toFixed(6);
+        document.getElementById('e_dep_pct').innerText = (e_dep*100).toFixed(2);
+        
+        let e_pF = parseFloat(document.getElementById('e_pF').value);
+        let e_sens = parseFloat(document.getElementById('e_sens').value);
+        let e_fp = parseFloat(document.getElementById('e_fp').value);
+        let e_noF = 1-e_pF;
+        let e_pPos = (e_sens*e_pF)+(e_fp*e_noF);
+        let e_bayes = (e_sens*e_pF)/e_pPos;
+        if (isNaN(e_bayes) || e_pPos===0) e_bayes=0;
+        document.getElementById('e_bayes_result').innerText = e_bayes.toFixed(6);
+        document.getElementById('e_bayes_pct').innerText = (e_bayes*100).toFixed(2);
+        
+        // Automotriz
+        let a_total = parseFloat(document.getElementById('a_total').value);
+        let a_def = parseFloat(document.getElementById('a_defectuosos').value);
+        let a_simple = a_def / a_total;
+        document.getElementById('a_prob_simple').innerText = a_simple.toFixed(6);
+        document.getElementById('a_prob_simple_pct').innerText = (a_simple*100).toFixed(2);
+        
+        let a_pA = parseFloat(document.getElementById('a_pA').value);
+        let a_pB = parseFloat(document.getElementById('a_pB').value);
+        let a_indep = a_pA * a_pB;
+        document.getElementById('a_indep_result').innerText = a_indep.toFixed(6);
+        document.getElementById('a_indep_pct').innerText = (a_indep*100).toFixed(2);
+        
+        let a_pC = parseFloat(document.getElementById('a_pC').value);
+        let a_pD = parseFloat(document.getElementById('a_pD').value);
+        let a_mutex = a_pC + a_pD;
+        document.getElementById('a_mutex_result').innerText = a_mutex.toFixed(6);
+        document.getElementById('a_mutex_pct').innerText = (a_mutex*100).toFixed(2);
+        
+        let a_totalDep = parseFloat(document.getElementById('a_totalDep').value);
+        let a_defDep = parseFloat(document.getElementById('a_defDep').value);
+        let a_dep = (a_defDep-1)/(a_totalDep-1);
+        if (isNaN(a_dep) || a_totalDep<=1) a_dep=0;
+        document.getElementById('a_dep_result').innerText = a_dep.toFixed(6);
+        document.getElementById('a_dep_pct').innerText = (a_dep*100).toFixed(2);
+        
+        let a_pF = parseFloat(document.getElementById('a_pF').value);
+        let a_sens = parseFloat(document.getElementById('a_sens').value);
+        let a_fp = parseFloat(document.getElementById('a_fp').value);
+        let a_noF = 1-a_pF;
+        let a_pPos = (a_sens*a_pF)+(a_fp*a_noF);
+        let a_bayes = (a_sens*a_pF)/a_pPos;
+        if (isNaN(a_bayes) || a_pPos===0) a_bayes=0;
+        document.getElementById('a_bayes_result').innerText = a_bayes.toFixed(6);
+        document.getElementById('a_bayes_pct').innerText = (a_bayes*100).toFixed(2);
+    }
+    
+    // Agregar eventos a inputs numéricos
+    const inputsNum = ['e_total','e_defectuosos','e_pA','e_pB','e_pC','e_pD','e_totalDep','e_defDep','e_pF','e_sens','e_fp',
+                       'a_total','a_defectuosos','a_pA','a_pB','a_pC','a_pD','a_totalDep','a_defDep','a_pF','a_sens','a_fp'];
+    inputsNum.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', actualizarTodo);
+    });
+    
+    // Pestañas
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            panels.forEach(panel => {
+                if (panel.id === target) panel.classList.add('active-panel');
+                else panel.classList.remove('active-panel');
+            });
+        });
+    });
+    
+    actualizarTodo();
+    cargarHistorial();
+</script>
+</body>
+</html>
